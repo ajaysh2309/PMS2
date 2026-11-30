@@ -117,6 +117,7 @@ details.more{position:relative}.more summary{list-style:none;cursor:pointer;widt
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :root[data-theme="dark"] .co{color:#ffd166;background:rgba(251,188,4,.18)}:root[data-theme="dark"] .used{color:#5fd6e6}:root[data-theme="dark"] .vm{color:#c9b3ff}:root[data-theme="dark"] .vb{color:#9dbbff}:root[data-theme="dark"] .vp{color:#7ee0a0}:root[data-theme="dark"] .va{color:#6fdcec}:root[data-theme="dark"] .ve,.tag.bad{color:#ff9b92}:root[data-theme="dark"] .tL{color:#c9b3ff}:root[data-theme="dark"] .tM{color:#9dbbff}:root[data-theme="dark"] .tI{color:#7ee0a0}:root[data-theme="dark"] .note b{color:inherit}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .co{color:#ffd166;background:rgba(251,188,4,.18)}:root:not([data-theme="light"]) .used{color:#5fd6e6}:root:not([data-theme="light"]) .vm{color:#c9b3ff}:root:not([data-theme="light"]) .vb{color:#9dbbff}:root:not([data-theme="light"]) .vp{color:#7ee0a0}:root:not([data-theme="light"]) .va{color:#6fdcec}:root:not([data-theme="light"]) .ve,.tag.bad{color:#ff9b92}:root:not([data-theme="light"]) .tL{color:#c9b3ff}:root:not([data-theme="light"]) .tM{color:#9dbbff}:root:not([data-theme="light"]) .tI{color:#7ee0a0}:root:not([data-theme="light"]) .note b{color:inherit}}
+.menu{position:fixed!important;z-index:70!important;right:auto;top:auto;box-sizing:border-box}
 </style></head><body>
 <header><div class="logo" id="home" style="cursor:pointer"><b>G</b><b>o</b><b>o</b><b>g</b><b>l</b><b>e</b> PMS</div><span class="demo">DEMO DATA</span><span class="sp"></span>
 <div class="seg" id="ctxs"></div>
@@ -376,7 +377,17 @@ const applyTheme=()=>{document.documentElement.dataset.theme=S.theme==='auto'?''
 const greet=()=>{const h=new Date().getHours(),g=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':'Good evening',m=me();return`👋 ${g}, ${m?m.name.split(' ')[0]:'Admin'}`};
 document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('button,.node:not(.off),.emp:not(.off),.avw[data-src]');if(!t||t.disabled)return;buzz(8);if(reduced())return;const r=t.getBoundingClientRect(),z=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;t.appendChild(sp);setTimeout(()=>sp.remove(),650)});
 document.addEventListener('input',e=>{if(e.target.type==='range'){const n=Date.now();if(n-(window.lr||0)>70){window.lr=n;buzz(4)}}});
-document.addEventListener('click',e=>{const m=document.querySelector('.more');if(m&&m.open&&!e.target.closest('.more'))m.open=false});
+document.addEventListener('click',e=>{const m=document.querySelector('.more');if(m&&m.open&&!e.target.closest('.more,.menu'))m.open=false});
+
+let MENU=null;
+function placeMenu(){const d=document.querySelector('.more');if(!d)return;if(!MENU)MENU=d.querySelector('.menu');const m=MENU;if(!m)return;
+ if(!d.open){if(m.parentNode!==d)d.appendChild(m);return}
+ if(m.parentNode!==document.body)document.body.appendChild(m);
+ const r=d.querySelector('summary').getBoundingClientRect(),w=Math.min(270,innerWidth-16);m.style.width=w+'px';
+ let left=r.right-w;if(left<8)left=Math.min(r.left,innerWidth-8-w);if(left+w>innerWidth-8)left=innerWidth-8-w;if(left<8)left=8;
+ m.style.left=left+'px';m.style.right='auto';m.style.top=(r.bottom+8)+'px';m.style.maxHeight=Math.max(160,innerHeight-r.bottom-24)+'px';m.style.overflowY='auto'}
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('more'))placeMenu()},true);
+addEventListener('resize',placeMenu);addEventListener('scroll',placeMenu,{passive:true});
 function dir(){CUR=null;ALL().forEach(ens);const c=S.ctx,A=ALL(),flat=S.q||S.dept,mm=me(),depts=[...new Set(A.map(e=>e.dept))],canAdd=!mm?true:mm.lv!=='I';
  const done=Object.values(S.d).reduce((n,d)=>n+d.rev.filter(r=>r.st==='Completed').length,0),open=A.filter(scope).length,ed=mm?A.filter(e=>above(mm.id,e)).length:A.length;
  const card=e=>{const ok=scope(e);return`<div class="card emp ${ok?'':'off'}" ${ok?`data-open="${e.id}"`:''}>${avE(e,48)}<div class="ei"><b>${e.name}</b><span>${e.title}</span><span class="m">${e.dept}</span><div><span class="tag t${e.lv}">${LVL[e.lv].n}</span><span class="tag">${e.reg==='in'?'India':'America'}</span><span class="tag demo">${e.custom?'ADDED':'DEMO'}</span>${ok?'':'<span class="tag">🔒</span>'}</div></div></div>`};
